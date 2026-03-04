@@ -1,3 +1,28 @@
+const createElement =(arr)=>{
+    const htmlElements= arr.map(el=> `<span class="btn">${el}</span>`);
+    return htmlElements.join(" ")
+    
+}
+
+const manageSpinner = (status)=>{
+    if(status === true){
+        document.getElementById('spinner').classList.remove('hidden')
+        document.getElementById('word-container').classList.add('hidden')
+    } else {
+           document.getElementById('spinner').classList.add('hidden')
+        document.getElementById('word-container').classList.remove('hidden')
+    }
+
+}
+
+function pronounceWord(word) {
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.lang = "en-EN"; // English
+  window.speechSynthesis.speak(utterance);
+}
+
+
+
 const loadLessons = () => {
     fetch('https://openapi.programming-hero.com/api/levels/all')  // promise of response
         .then(res => res.json())
@@ -10,7 +35,10 @@ const removeActive =()=>{
     // console.log(lessonButtons)
     lessonButtons.forEach(btn => btn.classList.remove('active'))
 }
+
 const loadLevelWord = (id) => {
+    manageSpinner(true)
+
     const url = `https://openapi.programming-hero.com/api/level/${id}`
     
     fetch(url)
@@ -25,6 +53,8 @@ const loadLevelWord = (id) => {
         })
 }
 
+
+
 const loadWordDetail = async(id)=>{
     const url =`https://openapi.programming-hero.com/api/word/${id}`
     // console.log(url)
@@ -34,21 +64,7 @@ const loadWordDetail = async(id)=>{
 
 }
 
-// {
-//     "word": "Eager",
-//     "meaning": "আগ্রহী",
-//     "pronunciation": "ইগার",
-//     "level": 1,
-//     "sentence": "The kids were eager to open their gifts.",
-//     "points": 1,
-//     "partsOfSpeech": "adjective",
-//     "synonyms": [
-//         "enthusiastic",
-//         "excited",
-//         "keen"
-//     ],
-//     "id": 5
-// }
+
 
 
 const displayWordDetails =(word)=>{
@@ -68,11 +84,9 @@ const displayWordDetails =(word)=>{
                 </div>
                 <div class=" font-bold">
                     <h2>সমার্থক শব্দ গুলো</h2>
-                    <span class="btn">${word.synonyms[0]}</span>
-                    <span class="btn">${word.synonyms[1]}</span>
-                    <span class="btn">${word.synonyms[2]}</span>
                     
                 </div>
+                <div class=" font-bold">${createElement(word.synonyms)}</div>
 
     `;
     document.getElementById("word_modal").showModal()
@@ -90,6 +104,7 @@ const disPlayLevelWord = (words) => {
                 <h2 class="text-2xl font-medium">নেক্সট Lesson এ যান</h2>
             </div>
         `
+        manageSpinner(false)
         return;
     }
 
@@ -110,14 +125,16 @@ const disPlayLevelWord = (words) => {
                 <div class="font-medium font-bangla">"${word.meaning ? word.meaning : "অর্থ পাওয়া যায়নি"}/ ${word.pronunciation ? word.pronunciation : "pronunciation পাওয়া যায়নি" }"</div>
                 <div class="flex justify-between items-center">
                     <button onclick="loadWordDetail(${word.id})" class="btn bg-[#1A91FF10] hover:bg-[#1A91FF80]"><i  class="fa-solid fa-circle-info"></i></button>
-                    <button class="btn bg-[#1A91FF10] hover:bg-[#1A91FF80]"><i  class="fa-solid fa-volume-high"></i></button>
+
+                    <button onclick="pronounceWord('${word.word}')" class="btn bg-[#1A91FF10] hover:bg-[#1A91FF80]"><i  class="fa-solid fa-volume-high"></i></button>
 
                 </div>
             </div>
     `
         wordContainer.append(card)
     });
-
+    
+    manageSpinner(false)
 
 
 
@@ -148,3 +165,23 @@ const displayLessons = (lessons) => {
 
 }
 loadLessons()
+
+document.getElementById('btn-search').addEventListener('click', ()=>{
+    removeActive()
+   const input= document.getElementById('input-search');
+   const searchValue = input.value.trim().toLowerCase();
+   console.log(searchValue);
+
+   fetch("https://openapi.programming-hero.com/api/words/all")
+   .then(res=> res.json())
+   .then(data=>{
+    const allWords = data.data;
+    // console.log(allWords);
+    const filterWord = allWords.filter(word=>
+        word.word.toLowerCase().includes(searchValue)
+    );
+
+    disPlayLevelWord(filterWord)
+
+   })
+})
