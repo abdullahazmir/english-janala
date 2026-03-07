@@ -108,13 +108,7 @@ const disPlayLevelWord = (words) => {
         return;
     }
 
-//     {
-//     "id": 5,
-//     "level": 1,
-//     "word": "Eager",
-//     "meaning": "আগ্রহী",
-//     "pronunciation": "ইগার"
-// }
+
 
     words.forEach(word => {
         const card = document.createElement('div');
